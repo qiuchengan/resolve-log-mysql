@@ -146,6 +146,14 @@ class SyncLogParserApp:
         self.console.info(f"监控目录: {self.settings.watch_directory}")
         self.console.info(f"备份目录: {self.settings.backup_directory}")
         self.console.info(f"数据库: {self.settings.database_config['host']}:{self.settings.database_config['port']}/{self.settings.database_config['database']}")
+        
+        # 显示解析方式
+        use_regex = self.settings.get_use_regex()
+        if use_regex:
+            self.console.info("解析方式: 正则表达式解析（兼容模式）")
+        else:
+            self.console.info("解析方式: 逗号分隔解析（高效模式）")
+        
         self.console.print_separator()
     
     def _main_loop(self):

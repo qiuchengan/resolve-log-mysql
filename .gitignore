@@ -202,9 +202,9 @@ $RECYCLE.BIN/
 *~
 
 # Project specific
-logfiles/
-logfiles.bak/
-sync_log_parser/venv/
+logfiles/*
+logfiles.bak/*
+sync_log_parser/venv/*
 
 # Configuration files with sensitive data
 config.ini

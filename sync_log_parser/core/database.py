@@ -263,6 +263,20 @@ class DatabaseManager:
         Returns:
             插入记录的ID，如果记录已存在则返回已存在记录的ID，失败返回None
         """
+        # 处理时区信息，确保存储到数据库的时间是正确的本地时间
+        def _normalize_datetime(dt):
+            """将带时区的datetime转换为naive datetime，保持显示的时间值不变"""
+            if dt is None:
+                return None
+            if dt.tzinfo is not None:
+                # 移除时区信息，保持时间值不变
+                # 这样存储到数据库的就是我们想要显示的时间
+                return dt.replace(tzinfo=None)
+            return dt
+        
+        # 规范化时间参数
+        start_at = _normalize_datetime(start_at)
+        end_at = _normalize_datetime(end_at)
         if not self._pool_initialized:
             try:
                 self._initialize_connection_pool()
@@ -358,12 +372,22 @@ class DatabaseManager:
                         ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                         """
                         
+                        # 处理时区信息的辅助函数
+                        def _normalize_datetime(dt):
+                            """将带时区的datetime转换为naive datetime，保持显示的时间值不变"""
+                            if dt is None:
+                                return None
+                            if dt.tzinfo is not None:
+                                # 移除时区信息，保持时间值不变
+                                return dt.replace(tzinfo=None)
+                            return dt
+                        
                         data = []
                         for entry in log_entries:
                             data.append((
                                 file_id,
                                 log_file,
-                                entry.get('log_timestamp'),
+                                _normalize_datetime(entry.get('log_timestamp')),
                                 entry.get('file_size'),
                                 entry.get('md5_hash'),
                                 entry.get('src'),

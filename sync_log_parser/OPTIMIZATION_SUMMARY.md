@@ -46,6 +46,10 @@ class OptimizedLogParser:
 # Y: 使用正则表达式解析（兼容模式）
 # N: 使用逗号分隔解析（高效模式，默认）
 useRegex = N
+# 是否转换时区 (Y/N)
+# Y: 转换为东8区时间（便于本地查看）
+# N: 保持UTC时间（默认，提高效率）
+convertTZ = N
 ```
 
 ### 3. 解析流程优化
@@ -121,6 +125,9 @@ result = parser.parse_file('path/to/logfile.log')
 useRegex = N  # 逗号分隔模式（推荐）
 # 或
 useRegex = Y  # 正则表达式模式（兼容）
+convertTZ = N  # 保持UTC时间（推荐）
+# 或
+convertTZ = Y  # 转换为东8区时间
 ```
 
 ### 3. 测试验证

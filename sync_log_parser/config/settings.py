@@ -95,3 +95,8 @@ class Settings:
         """获取是否使用正则表达式解析配置"""
         use_regex_str = self.config.get('parser', 'useRegex', fallback='N')
         return use_regex_str.upper() == 'Y'
+    
+    def get_convert_tz(self):
+        """获取是否转换时区配置"""
+        convert_tz_str = self.config.get('parser', 'convertTZ', fallback='N')
+        return convert_tz_str.upper() == 'Y'

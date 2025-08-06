@@ -21,14 +21,16 @@ class OptimizedLogParser:
     2. 基于正则表达式的解析（兼容模式）
     """
     
-    def __init__(self, use_regex=False):
+    def __init__(self, use_regex=False, convert_tz=False):
         """
         初始化解析器
         
         Args:
             use_regex: 是否使用正则表达式解析，默认False使用逗号分隔解析
+            convert_tz: 是否转换时区，默认False不转换（提高效率）
         """
         self.use_regex = use_regex
+        self.convert_tz = convert_tz
         
         # 东8区时区
         self.china_tz = timezone(timedelta(hours=8))
@@ -88,20 +90,26 @@ class OptimizedLogParser:
     
     def _convert_timestamp_to_china(self, timestamp_str: str) -> datetime:
         """
-        将UTC时间戳转换为东8区时间
+        根据配置决定是否将UTC时间戳转换为东8区时间，保留时区标志
         
         Args:
             timestamp_str: UTC时间戳字符串，格式如 '2025-03-25T14:12:30Z'
             
         Returns:
-            datetime: 东8区时间
+            datetime: 根据convert_tz配置返回带时区信息的UTC时间或东8区时间
         """
         try:
             # 解析UTC时间
             utc_time = datetime.fromisoformat(timestamp_str.replace('Z', '+00:00'))
-            # 转换为东8区时间
-            china_time = utc_time.astimezone(self.china_tz)
-            return china_time.replace(tzinfo=None)  # 移除时区信息，只保留本地时间
+            
+            # 根据convert_tz配置决定是否转换时区
+            if self.convert_tz:
+                # 转换为东8区时间，保留时区信息
+                china_time = utc_time.astimezone(self.china_tz)
+                return china_time  # 保留时区信息 (+08:00)
+            else:
+                # 不转换时区，返回UTC时间，保留时区信息
+                return utc_time  # 保留时区信息 (+00:00)
         except Exception as e:
             logger.warning(f"时间戳转换失败: {timestamp_str}, 错误: {e}")
             return None

@@ -14,7 +14,7 @@ from typing import Optional
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler, FileSystemEvent
 
-from core.log_parser import LogParser
+from core.log_parser_optimized import OptimizedLogParser
 from core.file_manager import FileManager
 from core.database import DatabaseManager
 from utils.console import ConsoleOutput
@@ -24,20 +24,26 @@ from utils.logger import LoggerMixin
 class SyncFileHandler(FileSystemEventHandler, LoggerMixin):
     """Sync文件事件处理器"""
     
-    def __init__(self, backup_dir: Path, db_manager: DatabaseManager, console: ConsoleOutput, enable_database: bool = True):
+    def __init__(self, backup_dir: Path, db_manager: DatabaseManager, console: ConsoleOutput, settings, enable_database: bool = True):
         """初始化文件事件处理器
         
         Args:
             backup_dir: 备份目录
             db_manager: 数据库管理器
             console: 控制台输出器
+            settings: 配置对象
             enable_database: 是否启用数据库功能
         """
         super().__init__()
         self.backup_dir = backup_dir
         self.db_manager = db_manager if enable_database else None
         self.console = console
-        self.log_parser = LogParser()
+        self.settings = settings
+        # 使用OptimizedLogParser，传入配置参数
+        self.log_parser = OptimizedLogParser(
+            use_regex=settings.get_use_regex(),
+            convert_tz=settings.get_convert_tz()
+        )
         self.file_manager = FileManager(backup_dir)
         self.enable_database = enable_database
         
@@ -246,7 +252,7 @@ class SyncFileHandler(FileSystemEventHandler, LoggerMixin):
 class FileMonitor(LoggerMixin):
     """文件监控器"""
     
-    def __init__(self, watch_dir: Path, backup_dir: Path, db_manager: DatabaseManager, console: ConsoleOutput, enable_database: bool = True):
+    def __init__(self, watch_dir: Path, backup_dir: Path, db_manager: DatabaseManager, console: ConsoleOutput, settings, enable_database: bool = True):
         """初始化文件监控器
         
         Args:
@@ -254,12 +260,14 @@ class FileMonitor(LoggerMixin):
             backup_dir: 备份目录
             db_manager: 数据库管理器
             console: 控制台输出器
+            settings: 配置对象
             enable_database: 是否启用数据库功能
         """
         self.watch_dir = Path(watch_dir)
         self.backup_dir = Path(backup_dir)
         self.db_manager = db_manager if enable_database else None
         self.console = console
+        self.settings = settings
         self.observer = Observer()
         self._is_running = False
         self.enable_database = enable_database
@@ -278,6 +286,7 @@ class FileMonitor(LoggerMixin):
                 self.backup_dir,
                 self.db_manager,
                 self.console,
+                self.settings,
                 self.enable_database
             )
             

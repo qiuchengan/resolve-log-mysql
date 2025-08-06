@@ -73,7 +73,8 @@ class SyncLogParserApp:
                 watch_dir=self.settings.watch_directory,
                 backup_dir=self.settings.backup_directory,
                 db_manager=self.db_manager,
-                console=self.console
+                console=self.console,
+                settings=self.settings
             )
             
             self.console.success("系统初始化完成")
@@ -153,6 +154,13 @@ class SyncLogParserApp:
             self.console.info("解析方式: 正则表达式解析（兼容模式）")
         else:
             self.console.info("解析方式: 逗号分隔解析（高效模式）")
+        
+        # 显示时区转换配置
+        convert_tz = self.settings.get_convert_tz()
+        if convert_tz:
+            self.console.info("时区转换: 启用（UTC转东8区）")
+        else:
+            self.console.info("时区转换: 禁用（保持UTC时间，提高效率）")
         
         self.console.print_separator()
     
